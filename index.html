@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>One-Key Password Generator</title>
+    <!-- Importing premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #000000;
+            --card-bg: #000000;
+            --border-color: #ffffff;
+            --border-muted: #333333;
+            --text-main: #ffffff;
+            --text-muted: #888888;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Space Grotesk', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2.5rem;
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        /* Interactive Circle & Ring */
+        .key-circle-container {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .progress-ring {
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring__circle {
+            stroke: var(--border-muted);
+            stroke-width: 6;
+            fill: transparent;
+        }
+
+        .progress-ring__bar {
+            stroke: var(--border-color);
+            stroke-width: 6;
+            fill: transparent;
+            stroke-dasharray: 502.65; /* 2 * PI * r (r = 80) */
+            stroke-dashoffset: 502.65;
+            transition: stroke-dashoffset 0.1s linear;
+            stroke-linecap: square;
+        }
+
+        .key-display {
+            width: 152px;
+            height: 152px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 2px solid var(--border-muted);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.2rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: transform 0.1s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0 10px;
+        }
+
+        /* Inverted Flat Colors on Interaction */
+        body.key-down .key-display {
+            transform: scale(0.96);
+            border-color: var(--border-color);
+            background: var(--border-color);
+            color: var(--bg-color);
+        }
+
+        body.copied .key-display {
+            border-color: var(--border-color);
+            background: var(--border-color);
+            color: var(--bg-color);
+            animation: pulse-success 0.3s ease-out;
+        }
+
+        @keyframes pulse-success {
+            0% { transform: scale(0.96); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Password Display Card */
+        .password-card {
+            width: 100%;
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            padding: 1.5rem 2rem;
+            border-radius: 0px; /* Sharp corners for minimalist look */
+            position: relative;
+            overflow: hidden;
+        }
+
+        .password-display {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.5rem;
+            letter-spacing: 0.05em;
+            color: var(--text-main);
+            word-break: break-all;
+            min-height: 2.4rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.1s ease;
+        }
+
+        .password-display.generating {
+            opacity: 0.2;
+        }
+
+        /* Flat Banner Notification */
+        .toast {
+            position: absolute;
+            top: 2rem;
+            background: var(--border-color);
+            color: var(--bg-color);
+            font-weight: 600;
+            padding: 0.6rem 1.5rem;
+            border: 1px solid var(--bg-color);
+            font-size: 0.9rem;
+            transform: translateY(-50px);
+            opacity: 0;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+            z-index: 10;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Instructions */
+        .instructions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .action-tip {
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-main);
+        }
+
+        .action-sub {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.8rem;
+            color: var(--white);
+        }
+
+        .strength-indicator {
+            display: flex;
+            gap: 4px;
+            font-size: 0.8rem;
+            align-items: center;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 0.8rem;
+            justify-content: center;
+        }
+
+        .setting-active {
+            animation: blink 1s infinite alternate;
+        }
+
+        @keyframes blink {
+            from { opacity: 0.4; }
+            to { opacity: 1; }
+        }
+
+        .password-display {
+            transition: transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.1s ease;
+        }
+
+        .password-display.spark {
+            transform: scale(0.97);
+            opacity: 0.3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="toast" id="toast">COPIED TO CLIPBOARD</div>
+
+<div class="container">
+    <div class="instructions">
+        <p class="action-tip">Press Spacebar to generate</p>
+        <p class="action-sub">Double-Tap: Change Mode | Triple-Tap: Adjust Length</p>
+    </div>
+
+    <div class="key-circle-container">
+        <svg class="progress-ring" width="180" height="180">
+            <circle class="progress-ring__circle" stroke-width="6" r="80" cx="90" cy="90"></circle>
+            <circle class="progress-ring__bar" stroke-width="6" r="80" cx="90" cy="90" id="progressBar"></circle>
+        </svg>
+        <div class="key-display" id="keyLabel">SPACE</div>
+    </div>
+
+    <div class="password-card">
+        <div class="status-header">
+            <span id="modeDisplay">MODE: STRONG</span>
+            <span id="lengthDisplay">LEN: 16</span>
+        </div>
+        
+        <div class="password-display" id="passwordDisplay">PRESS SPACEBAR TO START</div>
+        
+        <div class="strength-indicator" id="strengthDisplay">
+            STRENGTH: ░ ░ ░ ░
+        </div>
+    </div>
+</div>
+
+<script>
+    const passwordDisplay = document.getElementById('passwordDisplay');
+    const progressBar = document.getElementById('progressBar');
+    const toast = document.getElementById('toast');
+    const modeDisplay = document.getElementById('modeDisplay');
+    const lengthDisplay = document.getElementById('lengthDisplay');
+    const strengthDisplay = document.getElementById('strengthDisplay');
+    const body = document.body;
+
+    const CIRCUMFERENCE = 2 * Math.PI * 80;
+    let holdTimeout = null;
+    let isHoldingSpace = false;
+    const holdDuration = 500; 
+    let keyPressStartTime = 0;
+    let currentPassword = "";
+
+    let tapCount = 0;
+    let tapTimeout = null;
+    let lengthModeActive = false;
+    let lengthModeTimeout = null;
+    
+    let currentLength = 16;
+    const modes = ["STRONG", "MEMORABLE", "PIN"];
+    let currentModeIndex = 0;
+
+    function generateSecurePassword() {
+        let charset = "";
+        const mode = modes[currentModeIndex];
+        
+        if (mode === "STRONG") {
+            charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+~`|}{[]:;?><,./-=";
+        } else if (mode === "MEMORABLE") {
+            charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        } else if (mode === "PIN") {
+            charset = "0123456789";
+        }
+
+        const values = new Uint32Array(currentLength);
+        window.crypto.getRandomValues(values);
+        let password = "";
+        for (let i = 0; i < currentLength; i++) {
+            password += charset[values[i] % charset.length];
+        }
+        return password;
+    }
+
+    function calculateStrength(password) {
+        if (!password) return "░ ░ ░ ░";
+        let score = 0;
+        if (password.length >= 8) score++;
+        if (password.length >= 14) score++;
+        if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
+        if (/[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password)) score++;
+        
+        return "█ ".repeat(score) + "░ ".repeat(4 - score);
+    }
+
+    function updateUI() {
+        if (lengthModeActive) {
+            passwordDisplay.textContent = `SET: ${currentLength}`;
+            passwordDisplay.classList.add('setting-active');
+        } else {
+            passwordDisplay.classList.remove('setting-active');
+            if (currentPassword) {
+                passwordDisplay.textContent = currentPassword;
+            } else {
+                passwordDisplay.textContent = "PRESS SPACEBAR";
+            }
+        }
+        
+        modeDisplay.textContent = `MODE: ${modes[currentModeIndex]}`;
+        lengthDisplay.textContent = `LEN: ${currentLength}`;
+        strengthDisplay.textContent = "STRENGTH: " + calculateStrength(currentPassword);
+    }
+
+    function setProgress(percent) {
+        const offset = CIRCUMFERENCE - (percent / 100) * CIRCUMFERENCE;
+        progressBar.style.strokeDashoffset = offset;
+    }
+
+    function triggerCopy() {
+        if (!currentPassword || lengthModeActive) return;
+        
+        navigator.clipboard.writeText(currentPassword).then(() => {
+            body.classList.add('copied');
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                body.classList.remove('copied');
+                toast.classList.remove('show');
+            }, 2000);
+        }).catch(err => {
+            console.error('Failed to copy: ', err);
+        });
+    }
+
+    function resetState() {
+        isHoldingSpace = false;
+        clearTimeout(holdTimeout);
+        body.classList.remove('key-down');
+        progressBar.style.transition = 'stroke-dashoffset 0.1s ease-out';
+        setProgress(0);
+    }
+
+    function handleSingleTap() {
+        if (lengthModeActive) {
+            currentLength++;
+            if (currentLength > 32) currentLength = 8;
+            updateUI();
+            resetLengthIdleTimeout();
+        } else {
+            passwordDisplay.classList.add('spark');
+            setTimeout(() => {
+                currentPassword = generateSecurePassword();
+                updateUI();
+                passwordDisplay.classList.remove('spark');
+            }, 60);
+        }
+    }
+
+    function handleDoubleTap() {
+        if (lengthModeActive) return;
+        currentModeIndex = (currentModeIndex + 1) % modes.length;
+        if (modes[currentModeIndex] === "PIN" && currentLength > 8) {
+            currentLength = 6;
+        } else if (modes[currentModeIndex] !== "PIN" && currentLength < 8) {
+            currentLength = 16;
+        }
+        currentPassword = generateSecurePassword();
+        updateUI();
+    }
+
+    function toggleLengthMode() {
+        if (lengthModeActive) {
+            exitLengthMode();
+        } else {
+            lengthModeActive = true;
+            updateUI();
+            resetLengthIdleTimeout();
+        }
+    }
+
+    function exitLengthMode() {
+        lengthModeActive = false;
+        clearTimeout(lengthModeTimeout);
+        currentPassword = generateSecurePassword();
+        updateUI();
+    }
+
+    function resetLengthIdleTimeout() {
+        clearTimeout(lengthModeTimeout);
+        lengthModeTimeout = setTimeout(() => {
+            if (lengthModeActive) {
+                exitLengthMode();
+            }
+        }, 1500);
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key !== " " || isHoldingSpace || e.repeat) return;
+        e.preventDefault();
+
+        clearTimeout(tapTimeout);
+
+        isHoldingSpace = true;
+        keyPressStartTime = Date.now();
+
+        body.classList.add('key-down');
+        progressBar.style.transition = `stroke-dashoffset ${holdDuration}ms linear`;
+        setProgress(100);
+
+        holdTimeout = setTimeout(() => {
+            if (isHoldingSpace) {
+                triggerCopy();
+                tapCount = 0;
+            }
+        }, holdDuration);
+    });
+
+    window.addEventListener('keyup', (e) => {
+        if (e.key !== " " || !isHoldingSpace) return;
+
+        const elapsed = Date.now() - keyPressStartTime;
+        resetState();
+
+        if (elapsed < holdDuration) {
+            tapCount++;
+            clearTimeout(tapTimeout);
+
+            tapTimeout = setTimeout(() => {
+                if (tapCount === 1) {
+                    handleSingleTap();
+                } else if (tapCount === 2) {
+                    handleDoubleTap();
+                } else if (tapCount >= 3) {
+                    toggleLengthMode();
+                }
+                tapCount = 0;
+            }, 280);
+        } else {
+            tapCount = 0;
+        }
+    });
+
+    window.addEventListener('blur', () => {
+        resetState();
+        clearTimeout(tapTimeout);
+        tapCount = 0;
+    });
+
+    updateUI();
+</script>
+</body>
+</html>
