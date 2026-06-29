@@ -3,210 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>pwgen</title>
+    <title>One-Key Password Generator</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
-    
     <style>
-        :root {
-            --black: #000000;
-            --white: #ffffff;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            background-color: var(--black);
-            color: var(--white);
-            font-family: 'Space Grotesk', sans-serif;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-            user-select: none;
-        }
-
-        .container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 2.5rem;
-            width: 90%;
-            max-width: 600px;
-            text-align: center;
-        }
-
-        .key-circle-container {
-            position: relative;
-            width: 180px;
-            height: 180px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .progress-ring {
-            position: absolute;
-            top: 0;
-            left: 0;
-            transform: rotate(-90deg);
-        }
-
-        .progress-ring__circle {
-            stroke: var(--black);
-            stroke-width: 6;
-            fill: transparent;
-        }
-
-        .progress-ring__bar {
-            stroke: var(--white);
-            stroke-width: 6;
-            fill: transparent;
-            stroke-dasharray: 502.65;
-            stroke-dashoffset: 502.65;
-            transition: stroke-dashoffset 0.1s linear;
-            stroke-linecap: square;
-        }
-
-        .key-display {
-            width: 152px;
-            height: 152px;
-            border-radius: 50%;
-            background: var(--black);
-            border: 2px solid var(--white);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 2rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            transition: transform 0.1s ease, background 0.2s ease, color 0.2s ease;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            padding: 0 10px;
-            letter-spacing: 0.05em;
-        }
-
-        body.key-down .key-display {
-            transform: scale(0.96);
-            background: var(--white);
-            color: var(--black);
-        }
-
-        body.copied .key-display {
-            background: var(--white);
-            color: var(--black);
-            animation: pulse-success 0.3s ease-out;
-        }
-
-        @keyframes pulse-success {
-            0% { transform: scale(0.96); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
-        }
-
-        .password-card {
-            width: 100%;
-            background: var(--black);
-            border: 2px solid var(--white);
-            padding: 1.5rem 2rem;
-            border-radius: 0px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .status-header {
-            display: flex;
-            justify-content: space-between;
-            width: 100%;
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            margin-bottom: 0.8rem;
-            color: var(--white);
-        }
-
-        .password-display {
-            font-family: 'Space Mono', monospace;
-            font-size: 1.5rem;
-            letter-spacing: 0.05em;
-            color: var(--white);
-            word-break: break-all;
-            min-height: 2.4rem;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transition: transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.1s ease;
-        }
-
-        .password-display.generating {
-            opacity: 0.1;
-        }
-
-        .password-display.spark {
-            transform: scale(0.97);
-            opacity: 0.3;
-        }
-
-        .strength-indicator {
-            display: flex;
-            gap: 4px;
-            font-size: 0.8rem;
-            align-items: center;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-top: 0.8rem;
-            justify-content: center;
-        }
-
-        .toast {
-            position: absolute;
-            top: 2rem;
-            background: var(--white);
-            color: var(--black);
-            font-weight: 600;
-            padding: 0.6rem 1.5rem;
-            border: 1px solid var(--black);
-            font-size: 0.9rem;
-            transform: translateY(-50px);
-            opacity: 0;
-            transition: transform 0.2s ease, opacity 0.2s ease;
-            z-index: 10;
-        }
-
-        .toast.show {
-            transform: translateY(0);
-            opacity: 1;
-        }
-
-        .instructions {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-        .action-tip {
-            font-size: 1.1rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--white);
-        }
-
-        .action-sub {
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--white);
-        }
+        :root { --black: #000000; --white: #ffffff; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: var(--black); color: var(--white); font-family: 'Space Grotesk', sans-serif; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: hidden; user-select: none; }
+        body.flash-effect { filter: invert(1); transition: none; }
+        .container { display: flex; flex-direction: column; align-items: center; gap: 2.5rem; width: 90%; max-width: 600px; text-align: center; }
+        .key-circle-container { position: relative; width: 180px; height: 180px; display: flex; justify-content: center; align-items: center; }
+        .progress-ring { position: absolute; top: 0; left: 0; transform: rotate(-90deg); }
+        .progress-ring__circle { stroke: var(--black); stroke-width: 6; fill: transparent; }
+        .progress-ring__bar { stroke: var(--white); stroke-width: 6; fill: transparent; stroke-dasharray: 502.65; stroke-dashoffset: 502.65; transition: stroke-dashoffset 0.1s linear; stroke-linecap: square; }
+        .key-display { width: 152px; height: 152px; border-radius: 50%; background: var(--black); border: 2px solid var(--white); display: flex; justify-content: center; align-items: center; font-size: 2rem; font-weight: 600; text-transform: uppercase; transition: transform 0.1s ease, background 0.2s ease, color 0.2s ease; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 10px; letter-spacing: 0.05em; }
+        body.key-down .key-display { transform: scale(0.96); background: var(--white); color: var(--black); }
+        body.copied .key-display { background: var(--white); color: var(--black); animation: pulse 0.3s ease-out; }
+        @keyframes pulse { 0% { transform: scale(0.96); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        .password-card { width: 100%; background: var(--black); border: 2px solid var(--white); padding: 1.5rem 2rem; border-radius: 0px; position: relative; overflow: hidden; }
+        .status-header { display: flex; justify-content: space-between; width: 100%; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.8rem; color: var(--white); }
+        .password-display { font-family: 'Space Mono', monospace; font-size: 1.5rem; letter-spacing: 0.05em; color: var(--white); word-break: break-all; min-height: 2.4rem; display: flex; justify-content: center; align-items: center; transition: transform 0.08s ease, opacity 0.08s ease; }
+        .password-display.spark { transform: scale(0.95); opacity: 0.2; }
+        .strength-indicator { display: flex; gap: 4px; font-size: 0.8rem; align-items: center; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.8rem; justify-content: center; }
+        .toast { position: absolute; top: 2rem; background: var(--white); color: var(--black); font-weight: 600; padding: 0.6rem 1.5rem; border: 1px solid var(--black); font-size: 0.9rem; transform: translateY(-50px); opacity: 0; transition: transform 0.2s ease, opacity 0.2s ease; z-index: 10; }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .instructions { display: flex; flex-direction: column; gap: 0.5rem; }
+        .action-tip { font-size: 1.1rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--white); }
+        .action-sub { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--white); }
     </style>
 </head>
 <body>
@@ -216,7 +40,7 @@
     <div class="container">
         <div class="instructions">
             <p class="action-tip">Press Spacebar to generate</p>
-            <p class="action-sub">Double-Tap: Cycle Length | Triple-Tap: Cycle Mode</p>
+            <p class="action-sub">Double-Tap: Length | Triple-Tap: Mode | Quad-Tap: History</p>
         </div>
 
         <div class="key-circle-container">
@@ -230,6 +54,7 @@
         <div class="password-card">
             <div class="status-header">
                 <span id="modeDisplay">MODE: STRONG</span>
+                <span id="historyDisplay"></span>
                 <span id="lengthDisplay">LEN: 16</span>
             </div>
             
@@ -248,6 +73,7 @@
         const modeDisplay = document.getElementById('modeDisplay');
         const lengthDisplay = document.getElementById('lengthDisplay');
         const strengthDisplay = document.getElementById('strengthDisplay');
+        const historyDisplay = document.getElementById('historyDisplay');
         const body = document.body;
 
         const CIRCUMFERENCE = 2 * Math.PI * 80;
@@ -266,10 +92,61 @@
         const modes = ["STRONG", "MEMORABLE", "PIN"];
         let currentModeIndex = 0;
 
+        let history = [];
+        let historyIndex = -1;
+        let glitchInterval = null;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        function playBeep(freq, type, duration) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            osc.type = type;
+            gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playSuccessChime() {
+            if (!audioCtx) return;
+            [523, 659, 784, 1046].forEach((f, i) => {
+                setTimeout(() => playBeep(f, "sine", 0.15), i * 80);
+            });
+        }
+
+        function flashScreen() {
+            body.classList.add("flash-effect");
+            setTimeout(() => body.classList.remove("flash-effect"), 80);
+        }
+
+        function scrambleText(text) {
+            const chars = "!@#$%^&*()_+~`|}{[]:;?><,./-=";
+            return text.split('').map(() => chars[Math.floor(Math.random() * chars.length)]).join('');
+        }
+
+        function startGlitch() {
+            if (glitchInterval || !currentPassword) return;
+            glitchInterval = setInterval(() => {
+                passwordDisplay.textContent = scrambleText(currentPassword);
+            }, 50);
+        }
+
+        function stopGlitch() {
+            clearInterval(glitchInterval);
+            glitchInterval = null;
+        }
+
         function generateSecurePassword() {
             let charset = "";
             const mode = modes[currentModeIndex];
-            
             if (mode === "STRONG") {
                 charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+~`|}{[]:;?><,./-=";
             } else if (mode === "MEMORABLE") {
@@ -294,7 +171,6 @@
             if (password.length >= 14) score++;
             if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
             if (/[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password)) score++;
-            
             return "█ ".repeat(score) + "░ ".repeat(4 - score);
         }
 
@@ -304,10 +180,14 @@
             } else {
                 passwordDisplay.textContent = "PRESS SPACEBAR";
             }
-            
             modeDisplay.textContent = `MODE: ${modes[currentModeIndex]}`;
             lengthDisplay.textContent = `LEN: ${currentLength}`;
             strengthDisplay.textContent = "STRENGTH: " + calculateStrength(currentPassword);
+            if (historyIndex >= 0 && history.length > 0) {
+                historyDisplay.textContent = `HIST: ${historyIndex + 1}/${history.length}`;
+            } else {
+                historyDisplay.textContent = "";
+            }
         }
 
         function setProgress(percent) {
@@ -318,7 +198,7 @@
         function showCopyNotification() {
             body.classList.add('copied');
             toast.classList.add('show');
-            
+            playSuccessChime();
             setTimeout(() => {
                 body.classList.remove('copied');
                 toast.classList.remove('show');
@@ -327,7 +207,6 @@
 
         function triggerCopy() {
             if (!currentPassword) return;
-
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(currentPassword)
                     .then(showCopyNotification)
@@ -347,14 +226,10 @@
             document.body.appendChild(textArea);
             textArea.focus();
             textArea.select();
-
             try {
-                const successful = document.execCommand('copy');
-                if (successful) {
-                    showCopyNotification();
-                }
+                if (document.execCommand('copy')) showCopyNotification();
             } catch (err) {
-                console.error("Fallback copying failed", err);
+                console.error(err);
             }
             document.body.removeChild(textArea);
         }
@@ -362,15 +237,20 @@
         function resetState() {
             isHoldingSpace = false;
             clearTimeout(holdTimeout);
+            stopGlitch();
             body.classList.remove('key-down');
             progressBar.style.transition = 'stroke-dashoffset 0.1s ease-out';
             setProgress(0);
         }
 
         function handleSingleTap() {
+            historyIndex = -1;
             passwordDisplay.classList.add('spark');
+            playBeep(440, "triangle", 0.08);
             setTimeout(() => {
                 currentPassword = generateSecurePassword();
+                if (history.length >= 5) history.shift();
+                history.push(currentPassword);
                 updateUI();
                 passwordDisplay.classList.remove('spark');
             }, 60);
@@ -380,6 +260,10 @@
             currentLengthIndex = (currentLengthIndex + 1) % lengths.length;
             currentLength = lengths[currentLengthIndex];
             currentPassword = generateSecurePassword();
+            historyIndex = -1;
+            playBeep(587, "square", 0.06);
+            setTimeout(() => playBeep(659, "square", 0.06), 50);
+            flashScreen();
             updateUI();
         }
 
@@ -393,24 +277,38 @@
                 currentLength = lengths[currentLengthIndex];
             }
             currentPassword = generateSecurePassword();
+            historyIndex = -1;
+            playBeep(698, "sawtooth", 0.06);
+            setTimeout(() => playBeep(880, "sawtooth", 0.06), 50);
+            flashScreen();
+            updateUI();
+        }
+
+        function handleQuadrupleTap() {
+            if (history.length === 0) return;
+            if (historyIndex === -1) {
+                historyIndex = history.length - 1;
+            }
+            historyIndex = (historyIndex - 1 + history.length) % history.length;
+            currentPassword = history[historyIndex];
+            playBeep(349, "triangle", 0.1);
             updateUI();
         }
 
         window.addEventListener('keydown', (e) => {
             if (e.key !== " " || isHoldingSpace || e.repeat) return;
             e.preventDefault();
-
+            initAudio();
             clearTimeout(tapTimeout);
-
             isHoldingSpace = true;
             keyPressStartTime = Date.now();
-
             body.classList.add('key-down');
             progressBar.style.transition = `stroke-dashoffset ${holdDuration}ms linear`;
             setProgress(100);
-
+            startGlitch();
             holdTimeout = setTimeout(() => {
                 if (isHoldingSpace) {
+                    stopGlitch();
                     triggerCopy();
                     tapCount = 0;
                 }
@@ -419,22 +317,16 @@
 
         window.addEventListener('keyup', (e) => {
             if (e.key !== " " || !isHoldingSpace) return;
-
             const elapsed = Date.now() - keyPressStartTime;
             resetState();
-
             if (elapsed < holdDuration) {
                 tapCount++;
                 clearTimeout(tapTimeout);
-
                 tapTimeout = setTimeout(() => {
-                    if (tapCount === 1) {
-                        handleSingleTap();
-                    } else if (tapCount === 2) {
-                        handleDoubleTap();
-                    } else if (tapCount >= 3) {
-                        handleTripleTap();
-                    }
+                    if (tapCount === 1) handleSingleTap();
+                    else if (tapCount === 2) handleDoubleTap();
+                    else if (tapCount === 3) handleTripleTap();
+                    else if (tapCount >= 4) handleQuadrupleTap();
                     tapCount = 0;
                 }, 280);
             } else {
